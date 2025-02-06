@@ -2,13 +2,15 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { GameBoard } from "@/components/game/GameBoard";
 import { Controls } from "@/components/game/Controls";
 import { queryClient } from "@/lib/queryClient";
-import { useEffect, useCallback } from "react";
+import { useCallback, useState } from "react";
 import { initAudio } from "@/lib/audio";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { type GameState, type Capybara, type Quest } from "@shared/schema";
 
 export default function Game() {
+  const [isStarting, setIsStarting] = useState(false);
+
   const { data: gameState, isLoading: loadingState } = useQuery<GameState>({
     queryKey: ["/api/game-state/1"],
   });
@@ -37,7 +39,16 @@ export default function Game() {
   });
 
   const handleStart = useCallback(async () => {
-    await initAudio();
+    try {
+      setIsStarting(true);
+      await initAudio();
+      // Refresh queries after starting
+      await queryClient.invalidateQueries();
+    } catch (error) {
+      console.error("Failed to start game:", error);
+    } finally {
+      setIsStarting(false);
+    }
   }, []);
 
   if (loadingState || loadingCapybaras || loadingQuests) {
@@ -60,8 +71,12 @@ export default function Game() {
         <Card className="w-full max-w-md p-6 text-center">
           <h1 className="text-2xl font-bold mb-4">Welcome to Capybara Café!</h1>
           <p className="mb-6">Click to start your cozy café adventure</p>
-          <Button onClick={handleStart} size="lg">
-            Start Game
+          <Button 
+            onClick={handleStart} 
+            size="lg"
+            disabled={isStarting}
+          >
+            {isStarting ? "Starting..." : "Start Game"}
           </Button>
         </Card>
       </div>

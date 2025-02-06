@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 export interface IStorage {
   // Game state
   getGameState(id: number): Promise<GameState | undefined>;
+  createGameState(state: InsertGameState): Promise<GameState>;
   updateGameState(id: number, state: Partial<GameState>): Promise<GameState>;
 
   // Capybaras
@@ -24,6 +25,11 @@ export class DatabaseStorage implements IStorage {
   async getGameState(id: number): Promise<GameState | undefined> {
     const [state] = await db.select().from(gameStates).where(eq(gameStates.id, id));
     return state;
+  }
+
+  async createGameState(state: InsertGameState): Promise<GameState> {
+    const [created] = await db.insert(gameStates).values(state).returning();
+    return created;
   }
 
   async updateGameState(id: number, state: Partial<GameState>): Promise<GameState> {

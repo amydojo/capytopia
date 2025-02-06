@@ -3,7 +3,26 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertCapybaraSchema, insertQuestSchema } from "@shared/schema";
 
+async function initializeGameState() {
+  try {
+    const state = await storage.getGameState(1);
+    if (!state) {
+      await storage.createGameState({
+        coins: 100,
+        level: 1,
+        cafeLayout: {},
+        lastBreakReminder: new Date()
+      });
+    }
+  } catch (error) {
+    console.error("Failed to initialize game state:", error);
+  }
+}
+
 export function registerRoutes(app: Express): Server {
+  // Initialize game state when server starts
+  initializeGameState();
+
   // Game state endpoints
   app.get("/api/game-state/:id", async (req, res) => {
     const state = await storage.getGameState(parseInt(req.params.id));
