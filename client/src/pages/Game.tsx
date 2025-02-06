@@ -11,17 +11,21 @@ import { motion } from "framer-motion";
 
 export default function Game() {
   const [isStarting, setIsStarting] = useState(false);
+  const [started, setStarted] = useState(false);
 
   const { data: gameState, isLoading: loadingState } = useQuery<GameState>({
     queryKey: ["/api/game-state/1"],
+    enabled: started
   });
 
   const { data: capybaras = [], isLoading: loadingCapybaras } = useQuery<Capybara[]>({
     queryKey: ["/api/capybaras"],
+    enabled: started
   });
 
   const { data: quests = [], isLoading: loadingQuests } = useQuery<Quest[]>({
     queryKey: ["/api/quests"],
+    enabled: started
   });
 
   const updateGameState = useMutation({
@@ -38,6 +42,7 @@ export default function Game() {
     try {
       setIsStarting(true);
       await initAudio();
+      setStarted(true);
       // Refresh queries after starting
       await queryClient.invalidateQueries();
     } catch (error) {
@@ -47,21 +52,7 @@ export default function Game() {
     }
   }, []);
 
-  if (loadingState || loadingCapybaras || loadingQuests) {
-    return (
-      <div className="min-h-screen bg-background p-4 flex items-center justify-center">
-        <Card className="w-full max-w-md p-6">
-          <div className="animate-pulse space-y-4">
-            <div className="h-4 bg-primary/20 rounded w-3/4"></div>
-            <div className="h-4 bg-primary/20 rounded"></div>
-            <div className="h-4 bg-primary/20 rounded w-5/6"></div>
-          </div>
-        </Card>
-      </div>
-    );
-  }
-
-  if (!gameState) {
+  if (!started) {
     return (
       <motion.div 
         className="min-h-screen bg-background p-4 flex items-center justify-center"
@@ -88,12 +79,38 @@ export default function Game() {
             onClick={handleStart} 
             size="lg"
             disabled={isStarting}
-            className="w-full"
+            className="w-full bg-primary hover:bg-primary/90"
           >
             {isStarting ? "Starting..." : "Start Game"}
           </Button>
         </Card>
       </motion.div>
+    );
+  }
+
+  if (loadingState || loadingCapybaras || loadingQuests) {
+    return (
+      <div className="min-h-screen bg-background p-4 flex items-center justify-center">
+        <Card className="w-full max-w-md p-6">
+          <div className="animate-pulse space-y-4">
+            <div className="h-4 bg-primary/20 rounded w-3/4"></div>
+            <div className="h-4 bg-primary/20 rounded"></div>
+            <div className="h-4 bg-primary/20 rounded w-5/6"></div>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!gameState) {
+    return (
+      <div className="min-h-screen bg-background p-4 flex items-center justify-center">
+        <Card className="w-full max-w-md p-6">
+          <p className="text-center text-muted-foreground">
+            Failed to load game state. Please try again.
+          </p>
+        </Card>
+      </div>
     );
   }
 
