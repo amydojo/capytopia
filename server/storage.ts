@@ -1,16 +1,18 @@
-import { type GameState, type Capybara, type Quest, type InsertGameState, type InsertCapybara, type InsertQuest } from "@shared/schema";
+import { type GameState, type Capybara, type Quest, type InsertGameState, type InsertCapybara, type InsertQuest, gameStates, capybaras, quests } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   // Game state
   getGameState(id: number): Promise<GameState | undefined>;
   updateGameState(id: number, state: Partial<GameState>): Promise<GameState>;
-  
+
   // Capybaras
   getCapybara(id: number): Promise<Capybara | undefined>;
   listCapybaras(): Promise<Capybara[]>;
   createCapybara(capybara: InsertCapybara): Promise<Capybara>;
   updateCapybara(id: number, data: Partial<Capybara>): Promise<Capybara>;
-  
+
   // Quests
   getQuest(id: number): Promise<Quest | undefined>;
   listQuests(): Promise<Quest[]>;
@@ -18,88 +20,69 @@ export interface IStorage {
   completeQuest(id: number): Promise<Quest>;
 }
 
-export class MemStorage implements IStorage {
-  private gameStates: Map<number, GameState>;
-  private capybaras: Map<number, Capybara>;
-  private quests: Map<number, Quest>;
-  private currentId: number;
-
-  constructor() {
-    this.gameStates = new Map();
-    this.capybaras = new Map();
-    this.quests = new Map();
-    this.currentId = 1;
-    
-    // Initialize with default game state
-    this.gameStates.set(1, {
-      id: 1,
-      coins: 100,
-      level: 1,
-      lastBreakReminder: new Date(),
-      cafeLayout: {}
-    });
-  }
-
+export class DatabaseStorage implements IStorage {
   async getGameState(id: number): Promise<GameState | undefined> {
-    return this.gameStates.get(id);
+    const [state] = await db.select().from(gameStates).where(eq(gameStates.id, id));
+    return state;
   }
 
   async updateGameState(id: number, state: Partial<GameState>): Promise<GameState> {
-    const current = this.gameStates.get(id);
-    if (!current) throw new Error("Game state not found");
-    
-    const updated = { ...current, ...state };
-    this.gameStates.set(id, updated);
+    const [updated] = await db
+      .update(gameStates)
+      .set(state)
+      .where(eq(gameStates.id, id))
+      .returning();
+    if (!updated) throw new Error("Game state not found");
     return updated;
   }
 
   async getCapybara(id: number): Promise<Capybara | undefined> {
-    return this.capybaras.get(id);
+    const [capybara] = await db.select().from(capybaras).where(eq(capybaras.id, id));
+    return capybara;
   }
 
   async listCapybaras(): Promise<Capybara[]> {
-    return Array.from(this.capybaras.values());
+    return await db.select().from(capybaras);
   }
 
   async createCapybara(capybara: InsertCapybara): Promise<Capybara> {
-    const id = this.currentId++;
-    const newCapybara = { ...capybara, id } as Capybara;
-    this.capybaras.set(id, newCapybara);
-    return newCapybara;
+    const [created] = await db.insert(capybaras).values(capybara).returning();
+    return created;
   }
 
   async updateCapybara(id: number, data: Partial<Capybara>): Promise<Capybara> {
-    const current = this.capybaras.get(id);
-    if (!current) throw new Error("Capybara not found");
-    
-    const updated = { ...current, ...data };
-    this.capybaras.set(id, updated);
+    const [updated] = await db
+      .update(capybaras)
+      .set(data)
+      .where(eq(capybaras.id, id))
+      .returning();
+    if (!updated) throw new Error("Capybara not found");
     return updated;
   }
 
   async getQuest(id: number): Promise<Quest | undefined> {
-    return this.quests.get(id);
+    const [quest] = await db.select().from(quests).where(eq(quests.id, id));
+    return quest;
   }
 
   async listQuests(): Promise<Quest[]> {
-    return Array.from(this.quests.values());
+    return await db.select().from(quests);
   }
 
   async createQuest(quest: InsertQuest): Promise<Quest> {
-    const id = this.currentId++;
-    const newQuest = { ...quest, id } as Quest;
-    this.quests.set(id, newQuest);
-    return newQuest;
+    const [created] = await db.insert(quests).values(quest).returning();
+    return created;
   }
 
   async completeQuest(id: number): Promise<Quest> {
-    const quest = this.quests.get(id);
-    if (!quest) throw new Error("Quest not found");
-    
-    const completed = { ...quest, completed: true };
-    this.quests.set(id, completed);
-    return completed;
+    const [updated] = await db
+      .update(quests)
+      .set({ completed: true })
+      .where(eq(quests.id, id))
+      .returning();
+    if (!updated) throw new Error("Quest not found");
+    return updated;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
