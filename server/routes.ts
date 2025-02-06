@@ -1,0 +1,55 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertCapybaraSchema, insertQuestSchema } from "@shared/schema";
+
+export function registerRoutes(app: Express): Server {
+  // Game state endpoints
+  app.get("/api/game-state/:id", async (req, res) => {
+    const state = await storage.getGameState(parseInt(req.params.id));
+    if (!state) return res.status(404).json({ message: "Game state not found" });
+    res.json(state);
+  });
+
+  app.patch("/api/game-state/:id", async (req, res) => {
+    const updated = await storage.updateGameState(parseInt(req.params.id), req.body);
+    res.json(updated);
+  });
+
+  // Capybara endpoints
+  app.get("/api/capybaras", async (_req, res) => {
+    const capybaras = await storage.listCapybaras();
+    res.json(capybaras);
+  });
+
+  app.post("/api/capybaras", async (req, res) => {
+    const parsed = insertCapybaraSchema.parse(req.body);
+    const capybara = await storage.createCapybara(parsed);
+    res.status(201).json(capybara);
+  });
+
+  app.patch("/api/capybaras/:id", async (req, res) => {
+    const updated = await storage.updateCapybara(parseInt(req.params.id), req.body);
+    res.json(updated);
+  });
+
+  // Quest endpoints
+  app.get("/api/quests", async (_req, res) => {
+    const quests = await storage.listQuests();
+    res.json(quests);
+  });
+
+  app.post("/api/quests", async (req, res) => {
+    const parsed = insertQuestSchema.parse(req.body);
+    const quest = await storage.createQuest(parsed);
+    res.status(201).json(quest);
+  });
+
+  app.post("/api/quests/:id/complete", async (req, res) => {
+    const completed = await storage.completeQuest(parseInt(req.params.id));
+    res.json(completed);
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
