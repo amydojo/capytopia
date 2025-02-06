@@ -1,11 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Capybara } from "./Capybara";
-import { type GameState, type Quest } from "@shared/schema";
+import { Capybara } from "@/components/game/Capybara";
+import { type GameState, type Quest, type Capybara as CapybaraType } from "@shared/schema";
 
 interface GameBoardProps {
   gameState: GameState;
-  capybaras: Capybara[];
+  capybaras: CapybaraType[];
   quests: Quest[];
   onUpdateState: (state: Partial<GameState>) => void;
 }
@@ -29,7 +29,7 @@ export function GameBoard({ gameState, capybaras, quests, onUpdateState }: GameB
 
     // Initialize positions if not set
     if (Object.keys(positions).length === 0) {
-      const newPositions = {};
+      const newPositions: {[key: string]: {x: number, y: number}} = {};
       capybaras.forEach((capybara) => {
         newPositions[capybara.id] = {
           x: Math.random() * (canvas.width - 100),
@@ -77,9 +77,6 @@ export function GameBoard({ gameState, capybaras, quests, onUpdateState }: GameB
           key={capybara.id}
           capybara={capybara}
           position={positions[capybara.id] || { x: 0, y: 0 }}
-          onClick={() => {
-            onUpdateState({ coins: gameState.coins + 10 });
-          }}
         />
       ))}
     </motion.div>
