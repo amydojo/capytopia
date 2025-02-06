@@ -44,7 +44,28 @@ export function Controls({ gameState, onUpdateState }: ControlsProps) {
         </div>
       </Card>
 
-      <Card className="p-4 col-span-2 md:col-span-1 bg-card/50 backdrop-blur">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+  <Card className="p-4 bg-card/50 backdrop-blur">
+    <div className="flex items-center gap-2">
+      <Coins className="h-5 w-5 text-primary" />
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-muted-foreground">Coins</p>
+        <p className="text-lg font-bold">{gameState.coins}</p>
+      </div>
+    </div>
+  </Card>
+  
+  <Card className="p-4 bg-card/50 backdrop-blur">
+    <div className="flex items-center gap-2">
+      <Star className="h-5 w-5 text-primary" />
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-muted-foreground">Level</p>
+        <p className="text-lg font-bold">{gameState.level}</p>
+      </div>
+    </div>
+  </Card>
+
+  <Card className="p-4 bg-card/50 backdrop-blur">
         <div className="flex items-center gap-2">
           <Coffee className="h-5 w-5 text-primary" />
           <div className="flex-1 min-w-0">

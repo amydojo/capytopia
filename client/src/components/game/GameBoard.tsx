@@ -12,6 +12,7 @@ interface GameBoardProps {
 
 export function GameBoard({ gameState, capybaras, quests, onUpdateState }: GameBoardProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [positions, setPositions] = useState<{[key: string]: {x: number, y: number}}>({});
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -20,51 +21,46 @@ export function GameBoard({ gameState, capybaras, quests, onUpdateState }: GameB
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Set canvas size based on container
-    const resize = () => {
-      const container = canvas.parentElement;
-      if (!container) return;
+    const container = canvas.parentElement;
+    if (!container) return;
 
-      canvas.width = container.clientWidth;
-      canvas.height = container.clientHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
+    canvas.width = container.clientWidth;
+    canvas.height = container.clientHeight;
+
+    // Initialize positions if not set
+    if (Object.keys(positions).length === 0) {
+      const newPositions = {};
+      capybaras.forEach((capybara) => {
+        newPositions[capybara.id] = {
+          x: Math.random() * (canvas.width - 100),
+          y: Math.random() * (canvas.height - 100)
+        };
+      });
+      setPositions(newPositions);
+    }
 
     // Draw background and grid
-    const drawBackground = () => {
-      if (!ctx || !canvas) return;
+    ctx.fillStyle = "#FFF9F5";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Fill with a warm, cozy background color
-      ctx.fillStyle = "#FFF9F5";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "#F0E6E0";
+    ctx.lineWidth = 1;
 
-      // Draw a subtle grid pattern
-      ctx.strokeStyle = "#F0E6E0";
-      ctx.lineWidth = 1;
+    const gridSize = 40;
+    for (let x = 0; x < canvas.width; x += gridSize) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, canvas.height);
+      ctx.stroke();
+    }
 
-      const gridSize = 40;
-      for (let x = 0; x < canvas.width; x += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvas.height);
-        ctx.stroke();
-      }
-
-      for (let y = 0; y < canvas.height; y += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
-        ctx.stroke();
-      }
-    };
-
-    drawBackground();
-
-    return () => {
-      window.removeEventListener("resize", resize);
-    };
-  }, []);
+    for (let y = 0; y < canvas.height; y += gridSize) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvas.width, y);
+      ctx.stroke();
+    }
+  }, [capybaras, positions]);
 
   return (
     <motion.div
@@ -80,7 +76,10 @@ export function GameBoard({ gameState, capybaras, quests, onUpdateState }: GameB
         <Capybara
           key={capybara.id}
           capybara={capybara}
-          position={{ x: 0, y: 0 }}
+          position={positions[capybara.id] || { x: 0, y: 0 }}
+          onClick={() => {
+            onUpdateState({ coins: gameState.coins + 10 });
+          }}
         />
       ))}
     </motion.div>
