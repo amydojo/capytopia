@@ -1,4 +1,4 @@
-import { type GameState, type Capybara, type Quest, type InsertGameState, type InsertCapybara, type InsertQuest, gameStates, capybaras, quests } from "@shared/schema";
+import { type GameState, type Capybara, type Quest, type CustomizationItem, type InsertGameState, type InsertCapybara, type InsertQuest, type InsertCustomizationItem, gameStates, capybaras, quests, customizationItems } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 
@@ -13,6 +13,10 @@ export interface IStorage {
   listCapybaras(): Promise<Capybara[]>;
   createCapybara(capybara: InsertCapybara): Promise<Capybara>;
   updateCapybara(id: number, data: Partial<Capybara>): Promise<Capybara>;
+
+  // Customization Items
+  listCustomizationItems(): Promise<CustomizationItem[]>;
+  createCustomizationItem(item: InsertCustomizationItem): Promise<CustomizationItem>;
 
   // Quests
   getQuest(id: number): Promise<Quest | undefined>;
@@ -64,6 +68,15 @@ export class DatabaseStorage implements IStorage {
       .returning();
     if (!updated) throw new Error("Capybara not found");
     return updated;
+  }
+
+  async listCustomizationItems(): Promise<CustomizationItem[]> {
+    return await db.select().from(customizationItems);
+  }
+
+  async createCustomizationItem(item: InsertCustomizationItem): Promise<CustomizationItem> {
+    const [created] = await db.insert(customizationItems).values(item).returning();
+    return created;
   }
 
   async getQuest(id: number): Promise<Quest | undefined> {

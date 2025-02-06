@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCapybaraSchema, insertQuestSchema } from "@shared/schema";
+import { insertCapybaraSchema, insertQuestSchema, insertCustomizationItemSchema } from "@shared/schema";
 
 async function initializeGameState() {
   try {
@@ -50,6 +50,18 @@ export function registerRoutes(app: Express): Server {
   app.patch("/api/capybaras/:id", async (req, res) => {
     const updated = await storage.updateCapybara(parseInt(req.params.id), req.body);
     res.json(updated);
+  });
+
+  // Customization items endpoints
+  app.get("/api/customization-items", async (_req, res) => {
+    const items = await storage.listCustomizationItems();
+    res.json(items);
+  });
+
+  app.post("/api/customization-items", async (req, res) => {
+    const parsed = insertCustomizationItemSchema.parse(req.body);
+    const item = await storage.createCustomizationItem(parsed);
+    res.status(201).json(item);
   });
 
   // Quest endpoints

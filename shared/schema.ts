@@ -11,14 +11,30 @@ export const gameStates = pgTable("game_states", {
   cafeLayout: jsonb("cafe_layout").notNull().default({})
 });
 
-// Capybara entities
+// Capybara entities with enhanced outfit customization
 export const capybaras = pgTable("capybaras", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   happiness: integer("happiness").notNull().default(100),
-  outfit: jsonb("outfit").notNull().default({}),
+  outfit: jsonb("outfit").notNull().default({
+    color: "brown",
+    accessories: [],
+    hat: null,
+    shirt: null,
+    glasses: null
+  }),
   currentTask: text("current_task"),
   lastFed: timestamp("last_fed")
+});
+
+// Available customization items
+export const customizationItems = pgTable("customization_items", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // hat, shirt, glasses, accessory
+  price: integer("price").notNull(),
+  description: text("description").notNull(),
+  preview: text("preview").notNull() // SVG or image URL
 });
 
 // Quests/Tasks
@@ -35,11 +51,23 @@ export const quests = pgTable("quests", {
 export const insertGameStateSchema = createInsertSchema(gameStates);
 export const insertCapybaraSchema = createInsertSchema(capybaras);
 export const insertQuestSchema = createInsertSchema(quests);
+export const insertCustomizationItemSchema = createInsertSchema(customizationItems);
 
 // Types
 export type GameState = typeof gameStates.$inferSelect;
 export type Capybara = typeof capybaras.$inferSelect;
 export type Quest = typeof quests.$inferSelect;
+export type CustomizationItem = typeof customizationItems.$inferSelect;
 export type InsertGameState = z.infer<typeof insertGameStateSchema>;
 export type InsertCapybara = z.infer<typeof insertCapybaraSchema>;
 export type InsertQuest = z.infer<typeof insertQuestSchema>;
+export type InsertCustomizationItem = z.infer<typeof insertCustomizationItemSchema>;
+
+// Custom types for outfit
+export type OutfitConfig = {
+  color: string;
+  accessories: string[];
+  hat: string | null;
+  shirt: string | null;
+  glasses: string | null;
+};
