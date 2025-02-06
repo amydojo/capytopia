@@ -22,39 +22,53 @@ export function GameBoard({ gameState, capybaras, quests, onUpdateState }: GameB
 
     // Set canvas size based on container
     const resize = () => {
-      canvas.width = canvas.clientWidth;
-      canvas.height = canvas.clientHeight;
+      const container = canvas.parentElement;
+      if (!container) return;
+
+      canvas.width = container.clientWidth;
+      canvas.height = container.clientHeight;
     };
     resize();
     window.addEventListener("resize", resize);
 
-    // Draw background
+    // Draw background and grid
     const drawBackground = () => {
-      ctx.fillStyle = "hsl(var(--background))";
+      if (!ctx || !canvas) return;
+
+      // Fill with a warm, cozy background color
+      ctx.fillStyle = "#FFF9F5";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw a subtle grid pattern
+      ctx.strokeStyle = "#F0E6E0";
+      ctx.lineWidth = 1;
+
+      const gridSize = 40;
+      for (let x = 0; x < canvas.width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+
+      for (let y = 0; y < canvas.height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
     };
 
-    // Animation loop
-    let animationFrame: number;
-    const animate = () => {
-      drawBackground();
-      // Draw café layout
-      if (gameState.cafeLayout) {
-        // Draw furniture and decorations based on layout
-      }
-      animationFrame = requestAnimationFrame(animate);
-    };
-    animate();
+    drawBackground();
 
     return () => {
       window.removeEventListener("resize", resize);
-      cancelAnimationFrame(animationFrame);
     };
-  }, [gameState.cafeLayout]);
+  }, []);
 
   return (
     <motion.div
-      className="relative aspect-[4/3] w-full rounded-lg overflow-hidden bg-card shadow-xl"
+      className="relative w-full h-[60vh] md:h-[70vh] rounded-lg overflow-hidden bg-card shadow-lg"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
     >
@@ -66,7 +80,7 @@ export function GameBoard({ gameState, capybaras, quests, onUpdateState }: GameB
         <Capybara
           key={capybara.id}
           capybara={capybara}
-          position={{ x: 0, y: 0 }} // Calculate position based on layout
+          position={{ x: 0, y: 0 }}
         />
       ))}
     </motion.div>
