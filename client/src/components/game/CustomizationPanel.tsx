@@ -44,8 +44,9 @@ export function CustomizationPanel({ capybara, onUpdateOutfit }: CustomizationPa
     onUpdateOutfit(newOutfit);
   };
 
-  const handleItemChange = (type: keyof OutfitConfig, value: string | null) => {
-    const newOutfit = { ...outfit, [type]: value };
+  const handleItemChange = (type: keyof OutfitConfig, value: string) => {
+    const itemValue = value === "none" ? null : value;
+    const newOutfit = { ...outfit, [type]: itemValue };
     setOutfit(newOutfit);
     onUpdateOutfit(newOutfit);
   };
@@ -92,14 +93,14 @@ export function CustomizationPanel({ capybara, onUpdateOutfit }: CustomizationPa
                 Hat
               </label>
               <Select
-                value={outfit.hat || ""}
-                onValueChange={(value) => handleItemChange("hat", value || null)}
+                value={outfit.hat || "none"}
+                onValueChange={(value) => handleItemChange("hat", value)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Choose a hat" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">No Hat</SelectItem>
+                  <SelectItem value="none">No Hat</SelectItem>
                   {items
                     .filter((item) => item.type === "hat")
                     .map((item) => (
@@ -118,14 +119,14 @@ export function CustomizationPanel({ capybara, onUpdateOutfit }: CustomizationPa
                 Shirt
               </label>
               <Select
-                value={outfit.shirt || ""}
-                onValueChange={(value) => handleItemChange("shirt", value || null)}
+                value={outfit.shirt || "none"}
+                onValueChange={(value) => handleItemChange("shirt", value)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Choose a shirt" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">No Shirt</SelectItem>
+                  <SelectItem value="none">No Shirt</SelectItem>
                   {items
                     .filter((item) => item.type === "shirt")
                     .map((item) => (
@@ -144,14 +145,14 @@ export function CustomizationPanel({ capybara, onUpdateOutfit }: CustomizationPa
                 Glasses
               </label>
               <Select
-                value={outfit.glasses || ""}
-                onValueChange={(value) => handleItemChange("glasses", value || null)}
+                value={outfit.glasses || "none"}
+                onValueChange={(value) => handleItemChange("glasses", value)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Choose glasses" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">No Glasses</SelectItem>
+                  <SelectItem value="none">No Glasses</SelectItem>
                   {items
                     .filter((item) => item.type === "glasses")
                     .map((item) => (
