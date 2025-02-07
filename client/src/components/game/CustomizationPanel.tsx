@@ -51,6 +51,51 @@ export function CustomizationPanel({ capybara, onUpdateOutfit }: CustomizationPa
     onUpdateOutfit(newOutfit);
   };
 
+  // Preview capybara with current outfit
+  const PreviewCapybara = () => (
+    <div className="w-32 h-32 mx-auto mb-6">
+      <svg viewBox="0 0 100 100" className="w-full h-full">
+        {/* Body */}
+        <circle cx="50" cy="50" r="40" fill={outfit.color || "brown"} />
+        {/* Eyes */}
+        <circle cx="35" cy="40" r="5" fill="black" />
+        <circle cx="65" cy="40" r="5" fill="black" />
+        {/* Nose */}
+        <circle cx="50" cy="55" r="8" fill="black" />
+
+        {/* Current Outfit Preview */}
+        {outfit.hat && (
+          <g transform="translate(30, 10)">
+            <path
+              d="M0 0h40v10l-20 5l-20-5z"
+              fill="#FFD700"
+              className="drop-shadow-md"
+            />
+          </g>
+        )}
+
+        {outfit.glasses && (
+          <g transform="translate(25, 35)">
+            <path
+              d="M0 0h15v15h-15z M35 0h15v15h-15z M15 7.5h20"
+              fill="none"
+              stroke="black"
+              strokeWidth="2"
+            />
+          </g>
+        )}
+
+        {outfit.shirt && (
+          <path
+            d="M10 50 Q50 60 90 50 L85 90 Q50 100 15 90 Z"
+            fill="#4CAF50"
+            className="drop-shadow-sm"
+          />
+        )}
+      </svg>
+    </div>
+  );
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -63,22 +108,27 @@ export function CustomizationPanel({ capybara, onUpdateOutfit }: CustomizationPa
         <DialogHeader>
           <DialogTitle>Customize {capybara.name}</DialogTitle>
         </DialogHeader>
+
         <div className="space-y-6 py-4">
+          {/* Preview */}
+          <PreviewCapybara />
+
           {/* Color Selection */}
           <div className="space-y-2">
             <label className="text-sm font-medium">Color</label>
-            <div className="flex gap-2">
+            <div className="flex gap-2 justify-center">
               {CAPYBARA_COLORS.map((color) => (
                 <button
                   key={color.value}
                   className={cn(
-                    "w-8 h-8 rounded-full border-2",
+                    "w-10 h-10 rounded-full border-2 transition-transform hover:scale-110",
                     outfit.color === color.value
-                      ? "border-primary"
+                      ? "border-primary ring-2 ring-primary/20"
                       : "border-transparent"
                   )}
                   style={{ backgroundColor: color.value }}
                   onClick={() => handleColorChange(color.value)}
+                  title={color.label}
                 />
               ))}
             </div>

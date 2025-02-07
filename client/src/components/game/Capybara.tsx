@@ -27,6 +27,9 @@ export function Capybara({ capybara, position }: CapybaraProps) {
     updateOutfit.mutate(outfit);
   }, [updateOutfit]);
 
+  const outfit = capybara.outfit as OutfitConfig;
+  const baseColor = outfit.color || "brown";
+
   return (
     <motion.div
       className="absolute cursor-pointer"
@@ -46,31 +49,47 @@ export function Capybara({ capybara, position }: CapybaraProps) {
     >
       <div className="relative group">
         {/* Capybara Avatar */}
-        <div className="w-16 h-16 relative">
-          {/* Base Capybara */}
-          <div 
-            className="w-full h-full rounded-full"
-            style={{ backgroundColor: (capybara.outfit as OutfitConfig).color || 'brown' }}
-          />
+        <div className="w-24 h-24 relative">
+          {/* Base Capybara SVG */}
+          <svg viewBox="0 0 100 100" className="w-full h-full">
+            {/* Body */}
+            <circle cx="50" cy="50" r="40" fill={baseColor} />
+            {/* Eyes */}
+            <circle cx="35" cy="40" r="5" fill="black" />
+            <circle cx="65" cy="40" r="5" fill="black" />
+            {/* Nose */}
+            <circle cx="50" cy="55" r="8" fill="black" />
 
-          {/* Outfit Items */}
-          {(capybara.outfit as OutfitConfig).hat && (
-            <div className="absolute top-0 left-0 w-full h-full">
-              {/* Hat SVG or image would go here */}
-            </div>
-          )}
+            {/* Outfit Items */}
+            {outfit.hat && (
+              <g transform="translate(30, 10)">
+                <path
+                  d="M0 0h40v10l-20 5l-20-5z"
+                  fill="#FFD700"
+                  className="drop-shadow-md"
+                />
+              </g>
+            )}
 
-          {(capybara.outfit as OutfitConfig).shirt && (
-            <div className="absolute top-0 left-0 w-full h-full">
-              {/* Shirt SVG or image would go here */}
-            </div>
-          )}
+            {outfit.glasses && (
+              <g transform="translate(25, 35)">
+                <path
+                  d="M0 0h15v15h-15z M35 0h15v15h-15z M15 7.5h20"
+                  fill="none"
+                  stroke="black"
+                  strokeWidth="2"
+                />
+              </g>
+            )}
 
-          {(capybara.outfit as OutfitConfig).glasses && (
-            <div className="absolute top-0 left-0 w-full h-full">
-              {/* Glasses SVG or image would go here */}
-            </div>
-          )}
+            {outfit.shirt && (
+              <path
+                d="M10 50 Q50 60 90 50 L85 90 Q50 100 15 90 Z"
+                fill="#4CAF50"
+                className="drop-shadow-sm"
+              />
+            )}
+          </svg>
 
           {/* Task Indicator */}
           {capybara.currentTask && (
@@ -78,8 +97,13 @@ export function Capybara({ capybara, position }: CapybaraProps) {
           )}
         </div>
 
+        {/* Name Tag */}
+        <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-sm font-medium bg-white/90 px-2 py-0.5 rounded-full shadow-sm">
+          {capybara.name}
+        </div>
+
         {/* Customization Button */}
-        <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute -bottom-16 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
           <CustomizationPanel 
             capybara={capybara}
             onUpdateOutfit={handleUpdateOutfit}
