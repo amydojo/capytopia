@@ -28,7 +28,7 @@ export function Capybara({ capybara, position }: CapybaraProps) {
   }, [updateOutfit]);
 
   const outfit = capybara.outfit as OutfitConfig;
-  const baseColor = outfit.color || "brown";
+  const baseColor = outfit.color || "#e6c0a0";
 
   return (
     <motion.div
@@ -50,50 +50,67 @@ export function Capybara({ capybara, position }: CapybaraProps) {
       <div className="relative group">
         {/* Capybara Avatar */}
         <div className="w-24 h-24 relative">
-          {/* Base Capybara SVG */}
           <svg viewBox="0 0 100 100" className="w-full h-full">
-            {/* Body */}
-            <circle cx="50" cy="50" r="40" fill={baseColor} />
-            {/* Eyes */}
-            <circle cx="35" cy="40" r="5" fill="black" />
-            <circle cx="65" cy="40" r="5" fill="black" />
-            {/* Nose */}
-            <circle cx="50" cy="55" r="8" fill="black" />
+            {/* Main Body - More blob-like shape */}
+            <path
+              d="M25 50 C25 30 40 25 50 25 C60 25 75 30 75 50 C75 70 60 75 50 75 C40 75 25 70 25 50 Z"
+              fill={baseColor}
+              stroke="#000000"
+              strokeWidth="6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {/* Ears */}
+            <circle cx="35" cy="40" r="6" fill={baseColor} stroke="#000000" strokeWidth="6" />
+            <circle cx="65" cy="40" r="6" fill={baseColor} stroke="#000000" strokeWidth="6" />
+
+            {/* Eyes - Simple dots */}
+            <circle cx="40" cy="45" r="3" fill="#000000" />
+            <circle cx="60" cy="45" r="3" fill="#000000" />
+
+            {/* Nose - Simpler oval shape */}
+            <ellipse cx="50" cy="55" rx="7" ry="5" fill="#000000" />
 
             {/* Outfit Items */}
             {outfit.hat && (
-              <g transform="translate(30, 10)">
+              <g transform="translate(25, 15)">
                 <path
-                  d="M0 0h40v10l-20 5l-20-5z"
+                  d="M0 0 Q25 -8 50 0 L45 12 Q25 20 5 12 Z"
                   fill="#FFD700"
-                  className="drop-shadow-md"
+                  stroke="#000000"
+                  strokeWidth="4"
+                  strokeLinecap="round"
                 />
               </g>
             )}
 
             {outfit.glasses && (
-              <g transform="translate(25, 35)">
+              <g transform="translate(25, 42)">
                 <path
-                  d="M0 0h15v15h-15z M35 0h15v15h-15z M15 7.5h20"
+                  d="M0 0 Q5 5 10 0 M40 0 Q45 5 50 0 M10 2.5 L40 2.5"
                   fill="none"
-                  stroke="black"
-                  strokeWidth="2"
+                  stroke="#000000"
+                  strokeWidth="4"
+                  strokeLinecap="round"
                 />
               </g>
             )}
 
             {outfit.shirt && (
               <path
-                d="M10 50 Q50 60 90 50 L85 90 Q50 100 15 90 Z"
-                fill="#4CAF50"
-                className="drop-shadow-sm"
+                d="M30 60 Q50 65 70 60 L65 80 Q50 85 35 80 Z"
+                fill="#FFB6C1"
+                stroke="#000000"
+                strokeWidth="4"
+                strokeLinecap="round"
               />
             )}
           </svg>
 
           {/* Task Indicator */}
           {capybara.currentTask && (
-            <div className="absolute -top-2 -right-2 w-4 h-4 bg-primary rounded-full" />
+            <div className="absolute -top-2 -right-2 w-4 h-4 bg-primary rounded-full animate-pulse" />
           )}
         </div>
 
