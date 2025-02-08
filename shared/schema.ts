@@ -17,11 +17,14 @@ export const capybaras = pgTable("capybaras", {
   name: text("name").notNull(),
   happiness: integer("happiness").notNull().default(100),
   outfit: jsonb("outfit").notNull().default({
-    color: "brown",
-    accessories: [],
+    color: "#e6c0a0",
     hat: null,
     shirt: null,
-    glasses: null
+    glasses: null,
+    expression: "happy",
+    blush: false,
+    heldItem: null,
+    accessories: []
   }),
   currentTask: text("current_task"),
   lastFed: timestamp("last_fed")
@@ -31,7 +34,7 @@ export const capybaras = pgTable("capybaras", {
 export const customizationItems = pgTable("customization_items", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  type: text("type").notNull(), // hat, shirt, glasses, accessory
+  type: text("type").notNull(), // hat, shirt, glasses, accessory, food
   price: integer("price").notNull(),
   description: text("description").notNull(),
   preview: text("preview").notNull() // SVG or image URL
@@ -66,8 +69,17 @@ export type InsertCustomizationItem = z.infer<typeof insertCustomizationItemSche
 // Custom types for outfit
 export type OutfitConfig = {
   color: string;
-  accessories: string[];
   hat: string | null;
   shirt: string | null;
   glasses: string | null;
+  expression: "happy" | "neutral" | "excited" | "sleepy";
+  blush: boolean;
+  heldItem: string | null; // Food or other items the capybara can hold
+  accessories: string[];
+};
+
+// Expressions configuration type
+export type ExpressionConfig = {
+  expression: "happy" | "neutral" | "excited" | "sleepy";
+  blush: boolean;
 };

@@ -30,6 +30,79 @@ export function Capybara({ capybara, position }: CapybaraProps) {
   const outfit = capybara.outfit as OutfitConfig;
   const baseColor = outfit.color || "#e6c0a0";
 
+  // Expression paths based on the cute reference style
+  const expressionPaths = {
+    happy: {
+      eyes: <>
+        <circle cx="40" cy="45" r="3" fill="#000000" />
+        <circle cx="60" cy="45" r="3" fill="#000000" />
+      </>,
+      mouth: <>
+        <path
+          d="M45 52 Q50 56 55 52"
+          fill="none"
+          stroke="#000000"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <path
+          d="M47 55 Q50 58 53 55"
+          fill={baseColor}
+          stroke="#000000"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </>
+    },
+    excited: {
+      eyes: <>
+        <path d="M37 45 L43 45" stroke="#000000" strokeWidth="3" strokeLinecap="round" />
+        <path d="M57 45 L63 45" stroke="#000000" strokeWidth="3" strokeLinecap="round" />
+      </>,
+      mouth: <>
+        <path
+          d="M45 52 Q50 59 55 52"
+          fill="none"
+          stroke="#000000"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </>
+    },
+    sleepy: {
+      eyes: <>
+        <path d="M37 45 Q40 43 43 45" stroke="#000000" strokeWidth="3" strokeLinecap="round" />
+        <path d="M57 45 Q60 43 63 45" stroke="#000000" strokeWidth="3" strokeLinecap="round" />
+      </>,
+      mouth: <>
+        <path
+          d="M47 55 Q50 53 53 55"
+          fill="none"
+          stroke="#000000"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </>
+    },
+    neutral: {
+      eyes: <>
+        <circle cx="40" cy="45" r="3" fill="#000000" />
+        <circle cx="60" cy="45" r="3" fill="#000000" />
+      </>,
+      mouth: <>
+        <path
+          d="M47 55 L53 55"
+          fill="none"
+          stroke="#000000"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </>
+    }
+  };
+
+  const currentExpression = expressionPaths[outfit.expression || "happy"];
+
   return (
     <motion.div
       className="absolute cursor-pointer"
@@ -83,25 +156,26 @@ export function Capybara({ capybara, position }: CapybaraProps) {
               strokeWidth="8" 
             />
 
-            {/* Simple dot eyes */}
-            <circle cx="40" cy="45" r="3" fill="#000000" />
-            <circle cx="60" cy="45" r="3" fill="#000000" />
+            {/* Expression */}
+            {currentExpression.eyes}
+            {currentExpression.mouth}
 
-            {/* Rounded snout with smile */}
-            <path
-              d="M45 52 Q50 56 55 52"
-              fill="none"
-              stroke="#000000"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-            <path
-              d="M47 55 Q50 58 53 55"
-              fill={baseColor}
-              stroke="#000000"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
+            {/* Blush effect */}
+            {outfit.blush && (
+              <>
+                <circle cx="30" cy="50" r="4" fill="#ffb3b3" opacity="0.6" />
+                <circle cx="70" cy="50" r="4" fill="#ffb3b3" opacity="0.6" />
+              </>
+            )}
+
+            {/* Held Items (like food) */}
+            {outfit.heldItem === "cookie" && (
+              <g transform="translate(65, 60)">
+                <circle cx="0" cy="0" r="6" fill="#FFD700" stroke="#000000" strokeWidth="2" />
+                <circle cx="-2" cy="-1" r="1" fill="#8B4513" />
+                <circle cx="2" cy="1" r="1" fill="#8B4513" />
+              </g>
+            )}
 
             {/* Outfit Items */}
             {outfit.hat && (
