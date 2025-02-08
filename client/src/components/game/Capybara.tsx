@@ -51,26 +51,57 @@ export function Capybara({ capybara, position }: CapybaraProps) {
         {/* Capybara Avatar */}
         <div className="w-24 h-24 relative">
           <svg viewBox="0 0 100 100" className="w-full h-full">
-            {/* Main Body - More blob-like shape */}
+            {/* Main Body - Perfect blob shape */}
             <path
-              d="M25 50 C25 30 40 25 50 25 C60 25 75 30 75 50 C75 70 60 75 50 75 C40 75 25 70 25 50 Z"
+              d="M25 50 
+                C25 30 40 25 50 25 
+                C60 25 75 30 75 50 
+                C75 70 60 75 50 75 
+                C40 75 25 70 25 50 Z"
               fill={baseColor}
               stroke="#000000"
-              strokeWidth="6"
+              strokeWidth="8"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
 
-            {/* Ears */}
-            <circle cx="35" cy="40" r="6" fill={baseColor} stroke="#000000" strokeWidth="6" />
-            <circle cx="65" cy="40" r="6" fill={baseColor} stroke="#000000" strokeWidth="6" />
+            {/* Integrated Ears */}
+            <circle 
+              cx="35" 
+              cy="40" 
+              r="5" 
+              fill={baseColor} 
+              stroke="#000000" 
+              strokeWidth="8" 
+            />
+            <circle 
+              cx="65" 
+              cy="40" 
+              r="5" 
+              fill={baseColor} 
+              stroke="#000000" 
+              strokeWidth="8" 
+            />
 
-            {/* Eyes - Simple dots */}
+            {/* Simple dot eyes */}
             <circle cx="40" cy="45" r="3" fill="#000000" />
             <circle cx="60" cy="45" r="3" fill="#000000" />
 
-            {/* Nose - Simpler oval shape */}
-            <ellipse cx="50" cy="55" rx="7" ry="5" fill="#000000" />
+            {/* Rounded snout with smile */}
+            <path
+              d="M45 52 Q50 56 55 52"
+              fill="none"
+              stroke="#000000"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M47 55 Q50 58 53 55"
+              fill={baseColor}
+              stroke="#000000"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
 
             {/* Outfit Items */}
             {outfit.hat && (
@@ -79,7 +110,7 @@ export function Capybara({ capybara, position }: CapybaraProps) {
                   d="M0 0 Q25 -8 50 0 L45 12 Q25 20 5 12 Z"
                   fill="#FFD700"
                   stroke="#000000"
-                  strokeWidth="4"
+                  strokeWidth="6"
                   strokeLinecap="round"
                 />
               </g>
@@ -102,7 +133,7 @@ export function Capybara({ capybara, position }: CapybaraProps) {
                 d="M30 60 Q50 65 70 60 L65 80 Q50 85 35 80 Z"
                 fill="#FFB6C1"
                 stroke="#000000"
-                strokeWidth="4"
+                strokeWidth="6"
                 strokeLinecap="round"
               />
             )}
